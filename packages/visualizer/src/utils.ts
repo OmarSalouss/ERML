@@ -48,6 +48,7 @@ export function mapASTIntoDiagramSchema(AST: ERMLParser.AST) {
     type: typeof nodeShapeMapper[keyof typeof nodeShapeMapper]
     text: string
     textUnderlined?: boolean
+    textUnique?: boolean
     textDashed?: boolean
   }> = []
   const diagramEdges: Array<{
@@ -70,6 +71,7 @@ export function mapASTIntoDiagramSchema(AST: ERMLParser.AST) {
     simple: "ellipse",
     atomic: "ellipse",
     primary: "ellipse",
+    unique: "ellipse",
     partial: "ellipse",
     composite: "ellipse",
     derived: "ellipse dashed",
@@ -126,7 +128,8 @@ export function mapASTIntoDiagramSchema(AST: ERMLParser.AST) {
         id,
         type: nodeShapeMapper[attribute.type],
         text: attribute.name,
-        textUnderlined: attribute.type === ERMLParser.API.PRIMARY,
+        textUnderlined: [ERMLParser.API.PRIMARY, ERMLParser.API.UNIQUE].includes(attribute.type),
+        textUnique: attribute.type === ERMLParser.API.UNIQUE,
         textDashed: attribute.type === ERMLParser.API.PARTIAL,
       })
 
@@ -148,7 +151,7 @@ export function mapDiagramSchemaIntoDagreSchema(
   const graphSchema = new dagreD3.graphlib.Graph().setGraph({})
 
   diagramSchema.diagramNodes.forEach(
-    ({ id, text, type, textUnderlined, textDashed }) => {
+    ({ id, text, type, textUnderlined, textUnique, textDashed }) => {
       const [shape, decoration] = type.split(" ")
 
       graphSchema.setNode(id, {
@@ -157,6 +160,7 @@ export function mapDiagramSchemaIntoDagreSchema(
         class: [
           decoration && `${decoration}-node`,
           textUnderlined && "text-underlined-node",
+          textUnique && "text-unique-node",
           textDashed && "text-dashed-node",
         ]
           .filter(Boolean)

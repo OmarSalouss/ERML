@@ -79,3 +79,113 @@ describe("tests for ERMLParser", () => {
     expect(ERMLParser(code)).toMatchSnapshot()
   })
 })
+
+describe("ERML Validation Tests", () => {
+  
+  it("should allow UNIQUE attribute type", () => {
+    const code = `ENTITY User {
+      PRIMARY "id",
+      UNIQUE "email",
+      SIMPLE "name"
+    }`
+    
+    expect(() => ERMLParser(code)).not.toThrow()
+  })
+
+  it("should throw error for duplicate attribute names in same entity", () => {
+    const code = `ENTITY User {
+      PRIMARY "id",
+      SIMPLE "email",
+      UNIQUE "email"
+    }`
+    
+    expect(() => ERMLParser(code)).toThrow(
+      /Duplicate attribute name "email"/
+    )
+  })
+
+  it("should allow same attribute name in different entities", () => {
+    const code = `ENTITY User {
+      PRIMARY "id",
+      UNIQUE "email"
+    }
+    
+    ENTITY Admin {
+      PRIMARY "id",
+      UNIQUE "email"
+    }`
+    
+    expect(() => ERMLParser(code)).not.toThrow()
+  })
+
+  it("should allow composite primary key with two attributes", () => {
+    const code = `ENTITY Department {
+      PRIMARY "name",
+      PRIMARY "number",
+      SIMPLE "location"
+    }`
+    
+    expect(() => ERMLParser(code)).not.toThrow()
+  })
+
+  it("should throw error for more than two PRIMARY attributes", () => {
+    const code = `ENTITY Department {
+      PRIMARY "name",
+      PRIMARY "number",
+      PRIMARY "code",
+      SIMPLE "location"
+    }`
+    
+    expect(() => ERMLParser(code)).toThrow(
+      /Too many PRIMARY attributes|Maximum 2 PRIMARY/
+    )
+  })
+
+  it("should reset validation for each entity", () => {
+    const code = `ENTITY User {
+      PRIMARY "id",
+      PRIMARY "email"
+    }
+    
+    ENTITY Book {
+      PRIMARY "isbn",
+      PRIMARY "edition"
+    }`
+    
+    expect(() => ERMLParser(code)).not.toThrow()
+  })
+
+  it("should prevent duplicate attributes in relationships", () => {
+    const code = `REL Borrow {
+      User <PARTIAL, 1>,
+      Book <TOTAL, N>,
+      ATTRIBUTES {
+        SIMPLE "date",
+        SIMPLE "date"
+      }
+    }`
+    
+    expect(() => ERMLParser(code)).toThrow(
+      /Duplicate attribute name "date"/
+    )
+  })
+
+  it("should allow same attribute name in entity and its relationship", () => {
+    const code = `ENTITY User {
+      PRIMARY "id",
+      SIMPLE "date"
+    }
+    WEAK ENTITY Book OWNER User {
+      PARTIAL "Name"
+    }
+    REL Borrow {
+      User <PARTIAL, 1>,
+      Book <TOTAL, N>,
+      ATTRIBUTES {
+        SIMPLE "date"
+      }
+    }`
+    
+    expect(() => ERMLParser(code)).not.toThrow()
+  })
+})

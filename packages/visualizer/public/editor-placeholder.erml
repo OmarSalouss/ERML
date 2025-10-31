@@ -1,6 +1,7 @@
 ENTITY User {
   PRIMARY "ID",
   SIMPLE "DoB",
+  UNIQUE "Email",
   DERIVED "Age"
 }
 

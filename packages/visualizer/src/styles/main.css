@@ -57,6 +57,14 @@ text {
   text-underline-offset: 4px;
 }
 
+.text-unique-node {
+  text-decoration: underline;
+  text-decoration-style: dashed;
+  text-underline-offset: 4px;
+  font-style: italic;
+}
+
+
 .text-underlined-node {
   text-decoration: underline;
 }
